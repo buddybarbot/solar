@@ -410,9 +410,12 @@ const snd=(()=>{
   try{on=localStorage.getItem('solar-sound')!=='off'}catch(e){}
   const SCALE=[0,3,5,7,10], note=i=>110*2**((SCALE[((i%5)+5)%5]+12*Math.floor(i/5))/12); // A minor pentatonic: any mix sounds fine
   let woke=0;const live=()=>A&&on&&(A.state==='running'||performance.now()-woke<400); // the first tap already sounds
+  // iPhone treats made-up sound as a background effect; as media it goes where music and video go, headphones included
+  const media=y=>{try{if(navigator.audioSession)navigator.audioSession.type=y?'playback':'auto'}catch(e){}};
   function wake(){
     if(!on)return;
     if(!A){
+      media(true);
       const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C();
       out=A.createGain();out.gain.value=.8;const lim=A.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=8;out.connect(lim);lim.connect(A.destination);
       dry=A.createGain();dry.connect(out);
@@ -463,7 +466,7 @@ const snd=(()=>{
   return{
     wake,note,
     get on(){return on},get ctx(){return A},get out(){return out},
-    toggle(){on=!on;try{localStorage.setItem('solar-sound',on?'on':'off')}catch(e){}if(on)wake();else if(A)A.suspend();return on},
+    toggle(){on=!on;try{localStorage.setItem('solar-sound',on?'on':'off')}catch(e){}if(on){media(true);wake()}else{if(A)A.suspend();media(false)}return on},
     hush(h){if(!A||!on)return;h?A.suspend():A.resume().catch(()=>{})},
     born:(k,p)=>born[k](p),
     fling:(v,p)=>{const s=Math.min(1,v/220);hiss(500+s*900,{to:3200+s*2600,d:.22+s*.25,v:.2+s*.25,q:1.4,a:.05,pan:p,w:.7})},
