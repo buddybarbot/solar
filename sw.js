@@ -1,5 +1,5 @@
 // The page comes from the network when there is one, and from this copy when there is none or it is slow.
-const CACHE = 'solar-d3002a47ef0e';
+const CACHE = 'solar-1057ce0a2954';
 const THREE = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';
 const FONTS = 'https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Assistant:wght@400;600;700&display=swap';
 
@@ -18,6 +18,9 @@ self.addEventListener('install', e => e.waitUntil((async () => {
     THREE,
   ]);
   await fonts(cache).catch(() => {}); // the page reads well without them
+  await cache.add(new Request('earth-data.js', { cache: 'reload' })).catch(() => {}); // the maps of Earth's history
+  for (const f of ['cities', 'people']) await cache.add(new Request(`earth/${f}.js`, { cache: 'reload' })).catch(() => {});
+  await cache.add(new Request('voice/list.js', { cache: 'reload' })).catch(() => {});
   await self.skipWaiting();
 })()));
 
@@ -43,5 +46,11 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
   if (r.mode === 'navigate') { e.respondWith(page(r)); return; }
-  e.respondWith(caches.open(CACHE).then(c => c.match(r, { ignoreVary: true })).then(hit => hit || fetch(r)));
+  e.respondWith(caches.open(CACHE).then(async c => {
+    const hit = await c.match(r, { ignoreVary: true });
+    if (hit) return hit;
+    const res = await fetch(r);
+    if (res.ok && /\/(earth|voice)\//.test(r.url)) c.put(r, res.clone()).catch(() => {}); // a place once visited, or a sentence once heard, works offline too
+    return res;
+  }));
 });
