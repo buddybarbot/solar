@@ -1,5 +1,5 @@
 // The page comes from the network when there is one, and from this copy when there is none or it is slow.
-const CACHE = 'solar-b68bf5ede721';
+const CACHE = 'solar-3f7c495dc785';
 const THREE = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';
 const FONTS = 'https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Assistant:wght@400;600;700&display=swap';
 
